@@ -6,6 +6,7 @@ Run it locally with `npx http-server kupe` from the repository root, then open t
 
 - `data.js`: cafés, hours, drinks, quiz and stories. Edit this file to change a café.
 - `art.js`: the drawings and icons.
+- `sun.js`: when the sun reaches each café. Building outlines © OpenStreetMap contributors (ODbL) and Microsoft, through Overture Maps.
 - `scene.js`: the 3D cups in the hero, drawn with three.js (`three.min.js`, MIT licence).
 - `app.js`, `store.js`, `app.css`: screens, saved data and styles.
 

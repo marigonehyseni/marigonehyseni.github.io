@@ -33,7 +33,7 @@ const heart=(id,big)=>{ const on=!!saved(id); return `<button type="button" clas
 const n0=now();
 const V={day:n0.dow, hour:Math.min(23,Math.max(7,Math.round(n0.h*2)/2)), q:'', f:[], openNow:false, map:false, quiz:[], talk:0, read:'all',
   order:{cafe:'pristine-pour',drink:'macchiato',qty:1,milk:'none',decaf:false,go:false},
-  trip:{ids:['pristine-pour','newborn-brew','kafeine','tartine'],date:n0.date,start:'10:00',stay:45}, inv:null, brew:{m:'v60',dose:15,ratio:16,t:0,run:false}, draft:{}};
+  sun:{date:n0.date,h:Math.min(20,Math.max(7,Math.round(n0.h*2)/2))}, trip:{ids:['pristine-pour','newborn-brew','kafeine','tartine'],date:n0.date,start:'10:00',stay:45}, inv:null, brew:{m:'v60',dose:15,ratio:16,t:0,run:false}, draft:{}};
 
 /* chrome */
 // Colour options for choosing the final look. Remove PALS, pals() and A.pal once one is picked.
@@ -47,17 +47,17 @@ function chrome(r){
    <button type="button" id="lang" data-act="lang" aria-label="${L('Ndrysho në shqip','Switch to English')}">${L('Shqip','English')}</button><claude-share></claude-share>`;
   $('#tabs').innerHTML=NAV.map(([h,i,t])=>`<a href="#${h}" ${cur===h?'aria-current="page"':''}>${ic(i)}<span>${P(t)}</span></a>`).join('');
   $('#foot').innerHTML=`<div class="band"><div class="fcols"><p>${L('An independent guide, not run by the cafés. Hours were checked on 25 December 2026 and can change on public holidays, so look at the café’s Instagram before a special trip.','Udhërrëfyes i pavarur, jo i menaxhuar nga kafenetë. Oraret u kontrolluan më 25 dhjetor 2026 dhe mund të ndryshojnë në festa, prandaj shiko Instagramin e kafenesë para se të nisesh enkas.')}</p>
-   <nav aria-label="${L('More','Më shumë')}"><a href="#taste">${L('Taste match','Gjej shijen')}</a><a href="#order">${L('Order card','Karta e porosisë')}</a><a href="#invite">${L('Invite a friend','Fto një mik')}</a><a href="#suggest">${L('Suggest a café','Sugjero një kafene')}</a></nav></div><div class="big">${wordmark()}</div></div>`;
+   <nav aria-label="${L('More','Më shumë')}"><a href="#taste">${L('Taste match','Gjej shijen')}</a><a href="#sun">${L('Sun outside','Dielli jashtë')}</a><a href="#order">${L('Order card','Karta e porosisë')}</a><a href="#invite">${L('Invite a friend','Fto një mik')}</a><a href="#suggest">${L('Suggest a café','Sugjero një kafene')}</a></nav></div><div class="big">${wordmark()}</div></div>`;
   document.documentElement.lang=Store.lang;
 }
 
 /* shared pieces */
 const search=c=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.name+' '+(c.addr||'')+' Prishtina');
-const pic=c=>c.photo?`<img class="art ph" src="${c.photo.src}" alt="${c.name}" loading="lazy">`:art(c.id);
+const pic=c=>c.photo?`<img class="art photo" src="${c.photo.src}" alt="${c.name}" loading="lazy">`:art(c.id);
 const card=c=>`<article class="cc" style="--c:${c.color}"><a href="#cafe-${c.id}" class="pic">${pic(c)}</a><div class="ct"><h3><a href="#cafe-${c.id}">${c.name}</a></h3>${heart(c.id)}<p>${P(c.line)}</p><p class="meta">${st(c)}<span>${ad(c)}</span></p></div></article>`;
 function map(ids,line){
   const all=[...onMap(),LIBRARY], la=all.map(p=>p.lat), lo=all.map(p=>p.lng), k=Math.cos(42.66*Math.PI/180), y0=Math.max(...la), x0=Math.min(...lo), sc=52000;
-  const xy=p=>[150+(p.lng-x0)*k*sc, 80+(y0-p.lat)*sc], off={'pristine-pour':[10,48,'middle'],'seven-sundays':[-6,-34,'middle'],fakafe:[30,6,'start'],'newborn-brew':[-28,6,'end'],tartine:[-10,-30,'middle'],lunariaa:[-30,6,'end'],kafeine:[-28,6,'end']}, nud={fakafe:20,tartine:-20,lunariaa:-34,'pristine-pour':-20,'seven-sundays':20};
+  const xy=p=>[150+(p.lng-x0)*k*sc, 80+(y0-p.lat)*sc], off={'pristine-pour':[10,48,'middle'],'seven-sundays':[-6,-34,'middle'],fakafe:[30,6,'start'],'newborn-brew':[-28,6,'end'],tartine:[-10,-30,'middle'],lunariaa:[-30,6,'end'],kafeine:[-28,6,'end'],kumo:[-28,6,'end']}, nud={fakafe:20,tartine:-20,lunariaa:-34,'pristine-pour':-20,'seven-sundays':20};
   const at=c=>{ const [x,y]=xy(c); return [x+(nud[c.id]||0),y] }, m250=250/111195*sc, [lx,ly]=xy(LIBRARY);
   const pts=(line||[]).map(i=>at(cafe(i)));
   return `<figure class="map"><svg viewBox="0 0 720 640" role="img" aria-label="${L('Map of the cafés by coordinates','Harta e kafeneve sipas koordinatave')}">
@@ -73,6 +73,21 @@ function hoursBoard(){
   return `<h2>${open.length?`${open.length} ${L('places open','vende hapur')}`:L('Nobody is open','Asnjë s’është hapur')} ${L('at','në')} ${hm(h)}</h2>
   <div class="hb">${CAFES.map(c=>{ const x=c.hours?.[d], on=openAt(c,d,h); return `<a href="#cafe-${c.id}" class="hr ${on?'on':''}"><b>${c.name}</b><span class="tr">${x?`<i style="left:${pct(x[0])}%;width:${pct(x[1])-pct(x[0])}%;background:${c.color}">${hm(x[0])}<em>${hm(x[1])}</em></i>`:`<small>${!c.hours?L('Hours not confirmed','Orari i pakonfirmuar'):L('Closed all day','Mbyllur tërë ditën')}</small>`}</span></a>` }).join('')}<span class="ph" aria-hidden="true"><u style="left:${pct(h)}%"></u></span></div>`;
 }
+/* sun outside */
+const sunRuns=(id,date)=>{ const d=Sun.day(id,date), pick=s=>d.filter(x=>x.s===s&&x.b-x.a>=.5); const good=pick(2); return good.length?{k:2,r:good}:{k:1,r:pick(1)} };
+const span=r=>r.map(x=>hm(x.a)+'–'+hm(x.b)).join(L(' and ',' dhe '));
+const sunText=(id,date)=>{ const {k,r}=sunRuns(id,date); return !r.length?L('Mostly in the shade','Kryesisht në hije'):k===2?L('Sun likely ','Diell ka gjasë ')+span(r):L('Sun possible ','Diell ndoshta ')+span(r) };
+const sx=h=>(h-5)/16*100;
+const sunBar=(id,date,h)=>`<span class="sb" role="img" aria-label="${sunText(id,date)}">${Sun.day(id,date).filter(x=>x.s>=0).map(x=>{ const a=Math.max(5,x.a), b=Math.min(21,x.b); return b>a?`<i class="s${x.s}" style="left:${sx(a)}%;width:${sx(b)-sx(a)}%"></i>`:'' }).join('')}${h?`<u style="left:${sx(h)}%"></u>`:''}</span>`;
+const sunKey=()=>`<p class="key"><span><i class="s2"></i>${L('Sun likely','Diell ka gjasë')}</span><span><i class="s1"></i>${L('Sun possible','Diell ndoshta')}</span><span><i class="s0"></i>${L('Shade','Hije')}</span></p>`;
+const SEASONS=()=>{ const n=now().date, y=+n.slice(0,4), next=md=>(`${y}-${md}`>=n?y:y+1)+'-'+md; return [[n,L('Today','Sot')],[next('03-21'),L('March','Mars')],[next('06-21'),L('June','Qershor')],[next('09-21'),L('September','Shtator')]] };
+function sunBoard(){
+  const {date,h}=V.sun, l=CAFES.filter(c=>Sun.has(c.id)).map(c=>({c,s:Sun.at(c.id,date,h),o:c.has.includes('outdoor')}));
+  l.sort((a,b)=>b.o-a.o||b.s-a.s); const up=l[0].s>=0, n=l.filter(x=>x.s===2).length, m=l.filter(x=>x.s===1).length;
+  const row=x=>`<a class="sunr" href="#cafe-${x.c.id}"><b>${x.c.name}</b><span>${sunText(x.c.id,date)}</span>${sunBar(x.c.id,date,h)}</a>`;
+  return `<h2 aria-live="polite">${!up?L('The sun is down at ','Dielli ka perënduar në ')+hm(h):n?`${n} ${L('likely in the sun at','me gjasë në diell në')} ${hm(h)}`:m?`${m} ${L('possibly in the sun at','ndoshta në diell në')} ${hm(h)}`:L('All in the shade at ','Të gjitha në hije në ')+hm(h)}</h2>${sunKey()}
+  <h3>${L('Seats outside','Me ulëse jashtë')}</h3>${l.filter(x=>x.o).map(row).join('')}<h3>${L('Outdoor seats not confirmed','Ulëset jashtë të pakonfirmuara')}</h3>${l.filter(x=>!x.o).map(row).join('')}`;
+}
 const storyRow=s=>`<a class="sr" href="#story-${s.id}" style="--c:${s.color}"><span class="pic">${art(s.art)}</span><span><small>${s.type==='guide'?L('Guide','Udhërrëfyes'):L('Feature','Artikull')}</small><b>${P(s.t)}</b><span>${P(s.d)}</span></span></a>`;
 
 /* views */
@@ -80,18 +95,27 @@ const VIEWS={
 home:()=>`<section class="hero"><div class="ht"><h1>${L('Specialty coffee in Prishtina','Kafeja speciale në Prishtinë')}</h1><p>${L('Ten places for coffee and matcha. Find the right one for this hour, this mood and this company.','Dhjetë vende për kafe dhe matcha. Gjej atë që i shkon kësaj ore, këtij humori dhe kësaj shoqërie.')}</p><div class="row">${link('taste',L('Match my taste','Gjej shijen time'),'pink')}${link('cafes',L('See the cafés','Shiko kafenetë'),'line')}</div></div>${pals()}
   <div id="field">${CAFES.map(c=>`<button type="button" data-act="go" data-arg="cafe-${c.id}" style="--c:${c.color}">${c.name}</button>`).join('')}</div></section>
   <section class="band hours"><div class="days" role="group" aria-label="${L('Day','Dita')}">${[1,2,3,4,5,6,0].map(d=>chip('day',d,DAYS()[d].replace('E ','').slice(0,3),V.day===d)).join('')}</div><div id="hb">${hoursBoard()}</div>
-  <label class="sl" for="hour"><span class="vh">${L('Hour','Ora')}</span><input type="range" id="hour" min="7" max="23" step="0.5" value="${V.hour}" aria-valuetext="${hm(V.hour)}"></label></section>
+  <label class="sl" for="hour"><span class="vh">${L('Hour','Ora')}</span><input type="range" id="hour" min="7" max="23" step="0.5" value="${V.hour}" aria-valuetext="${hm(V.hour)}"></label><div class="row">${link('sun',L('See where the sun is','Shiko ku ka diell'),'cob')}</div></section>
   <section class="band"><h2>${L('Start with these','Nise me këto')}</h2><div class="grid">${['pristine-pour','kumo','fakafe','yuzu','newborn-brew','lunariaa'].map(i=>card(cafe(i))).join('')}</div><div class="row">${link('cafes',L(`See all ${CAFES.length} places`,`Shiko të ${CAFES.length} vendet`),'cob')}</div></section>
   <section class="split pinkb"><div class="band"><h2>${L('Order in Albanian','Porosit si vendas')}</h2><p>${L('Build your drink, then turn the phone around. The card says it for you, politely.','Ndërto pijen dhe ktheje telefonin. Karta e thotë për ty, me mirësjellje.')}</p>${link('order',L('Make an order card','Bëj kartën e porosisë'),'ink')}</div><blockquote lang="sq">Mirëdita! Do të doja një makiato, për këtu, ju lutem.</blockquote></section>
   <section class="split cobb"><div class="band"><h2>${L('Several cups, one walk','Disa filxhanë, një shëtitje')}</h2><p>${L('Pick your stops and a start time. Kupë puts them in the best order and warns you if a door will be shut.','Zgjidh ndalesat dhe orën e nisjes. Kupë i rendit më së miri dhe të lajmëron nëse dera do të jetë e mbyllur.')}</p><div class="row">${link('route',L('Plan a coffee walk','Planifiko shëtitjen'),'pink')}${link('invite',L('Invite a friend','Fto një mik'),'line')}</div></div>${map()}</section>
   <section class="band"><div class="hd"><h2>${L('Read with a cup','Lexo me një filxhan')}</h2><a href="#read">${L('All stories','Të gjitha')}</a></div><div class="srs">${STORIES.slice(0,4).map(storyRow).join('')}</div></section>`,
 
-cafes:()=>`<section class="band"><h1>${L('Cafés','Kafenetë')}</h1><div class="tools"><input type="search" id="q" value="${esc(V.q)}" placeholder="${L('Search a name, street or drink','Kërko emër, rrugë ose pije')}" aria-label="${L('Search','Kërko')}">${chip('opennow','1',L('Open now','Hapur tani'),V.openNow)}${chip('mapon','1',L('Map','Harta'),V.map)}</div>
+cafes:()=>`<section class="band"><h1>${L('Cafés','Kafenetë')}</h1><div class="tools"><input type="search" id="q" value="${esc(V.q)}" placeholder="${L('Search a name, street or drink','Kërko emër, rrugë ose pije')}" aria-label="${L('Search','Kërko')}">${chip('opennow','1',L('Open now','Hapur tani'),V.openNow)}${chip('mapon','1',L('Map','Harta'),V.map)}${link('sun',L('Sun outside','Dielli jashtë'),'cob')}</div>
   <div class="chips scroll">${FILTERS.map(f=>chip('filter',f,P(TAGS[f]),V.f.includes(f))).join('')}</div><div id="list">${list()}</div>
   <p class="more">${L('Know one we missed?','Di ndonjë që na ka ikur?')} <a href="#suggest">${L('Suggest a café','Sugjero një kafene')}</a></p></section>`,
 
+sun:()=>`<section class="band sun"><h1>${L('Sun outside','Dielli jashtë')}</h1><p class="lead">${L('Pick a day and an hour to see which cafés the sun can reach.','Zgjidh ditën dhe orën për të parë te cilat kafene arrin dielli.')}</p>
+  <div class="chips">${SEASONS().map(([d,t])=>chip('sunday',d,t,V.sun.date===d)).join('')}<label class="dt" for="sundate"><span class="vh">${L('Another day','Ditë tjetër')}</span><input type="date" id="sundate" value="${V.sun.date}"></label></div>
+  <label class="sl" for="sunh"><span class="vh">${L('Hour','Ora')}</span><input type="range" id="sunh" min="5" max="21" step="0.25" value="${V.sun.h}" aria-valuetext="${hm(V.sun.h)}"></label>
+  <div id="sunb">${sunBoard()}</div>
+  <p class="warn">${L('These are estimates for a clear sky. We know the shape of the buildings but the height of only a few, and not which side the tables are on. Trees, awnings and clouds are not counted.','Këto janë vlerësime për qiell të kthjellët. E dimë formën e ndërtesave, por lartësinë vetëm të disave, dhe jo në cilën anë janë tavolinat. Pemët, tendat dhe retë nuk llogariten.')}</p>
+  <p>${L('Kumo is missing because its exact spot is not certain, Yuzu because we have no address, and MAÇA because it is inside a mall.','Mungon Kumo sepse vendi i saktë nuk është i sigurt, Yuzu sepse nuk kemi adresë, dhe MAÇA sepse është brenda një qendre tregtare.')}</p>
+  <p class="src">${L('Buildings:','Ndërtesat:')} ${out('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')}, Microsoft, ${out('https://overturemaps.org/','Overture Maps')}</p></section>`,
+
 cafe:id=>{ const c=cafe(id), n=now(), notes=Store.all('note').filter(x=>x.cafe===id); return `<section class="ch" style="--c:${c.color}"><div class="band"><a class="bk" href="#cafes">${ic('back')}${L('Cafés','Kafenetë')}</a><h1>${c.name}</h1><p>${P(c.line)}</p><p class="meta">${st(c)}<span>${ad(c)}</span></p><div class="row">${out(maps(c),c.addr?L('Directions','Udhëzimet'):L('Find it on the map','Gjeje në hartë'),'b ink')}${btn('checkin',L('Check in','Shëno vizitën'),'white',id)}${heart(id,1)}</div>${c.photo?`<p class="cr">${L('Photo:','Foto:')} ${out(c.photo.url,c.photo.by)}</p>`:''}</div>${pic(c)}</section>
   <section class="band two"><div><p class="lead">${P(c.about)}</p>${c.warn?`<p class="warn">${P(c.warn)}</p>`:''}
+   ${Sun.has(id)?`<h2>${L('Sun outside today','Dielli jashtë sot')}</h2><p>${sunText(id,n.date)}</p>${sunBar(id,n.date,n.h>5&&n.h<21?n.h:0)}${sunKey()}<p class="src">${c.has.includes('outdoor')?'':L('Seats outside are not confirmed here. ','Ulëset jashtë nuk janë konfirmuar këtu. ')}${L('An estimate from nearby buildings, for a clear sky.','Vlerësim sipas ndërtesave përreth, për qiell të kthjellët.')} <a href="#sun">${L('Compare all cafés','Krahaso kafenetë')}</a></p>`:''}
    <h2>${L('On the bar','Në bar')}</h2><p class="tags">${c.roasts?`<span>${P(TAGS.roasts)}</span>`:''}${c.serves.map(s=>`<span>${P(TAGS[s])}</span>`).join('')}</p>
    <h2>${L('Good to know','Mirë ta dish')}</h2><p class="tags">${c.has.map(s=>`<span>${P(TAGS[s])}</span>`).join('')}</p>
    <div class="row">${btn('orderat',L('Make an order card','Bëj kartën e porosisë'),'cob',id)}${btn('inviteto',L('Invite a friend here','Fto një mik këtu'),'line',id)}</div></div>
@@ -230,6 +254,7 @@ const A={
  stop(id){ const t=V.trip; t.ids=t.ids.includes(id)?t.ids.filter(x=>x!==id):[...t.ids,id]; render(true) }, stay(m){ V.trip.stay=+m; render(true) },
  saveroute(){ const t=V.trip; Store.put({kind:'route',ids:plan(t).ids,date:t.date,start:t.start,stay:t.stay}); toast(L('Walk saved to your passport','Shëtitja u ruajt në pasaportë')) }, copyroute(){ copy(routeText()) },
  openroute(id){ const r=Store.get(id); V.trip={ids:[...r.ids],date:r.date,start:r.start,stay:r.stay}; location.hash='route' },
+ sunday(d){ V.sun.date=d; render(true) },
  inviteto(id){ V.inv=null; VIEWS.invite(); V.inv.cafe=id; const d=V.inv; for(let i=0;i<7&&problem(d);i++) { if(!openAt(cafe(id),dow(d.date),toH(d.time))&&cafe(id).hours?.[dow(d.date)]) d.time='11:00'; else d.date=addDay(d.date,1) } location.hash='invite' },
  icafe(id){ V.inv.cafe=id; render(true) }, icancel(){ V.inv=null; render(true) },
  openplan(id){ const p=Store.get(id), past=p.date<now().date; sheet(L('Invitation','Ftesa'),`${ticket(p)}<div class="row">${btn('copyplan',L('Copy message','Kopjo mesazhin'),'cob',id)}${past?'':out(gcal(p),L('Add to Google Calendar','Shto në Google Calendar'),'b line')}${btn('editplan',L('Change','Ndrysho'),'line',id)}</div>`) },
@@ -247,11 +272,11 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); i
   if(e.target.id==='skip'){ e.preventDefault(); $('#main').focus() } });
 const hb=()=>{ $('#hb').innerHTML=hoursBoard(); $('#hour').setAttribute('aria-valuetext',hm(V.hour)) };
 document.addEventListener('input',e=>{ const t=e.target,v=t.value;
-  if(t.id==='hour'){ V.hour=+v; hb() } else if(t.id==='q'){ V.q=v; $('#list').innerHTML=list() }
+  if(t.id==='sunh'){ V.sun.h=+v; t.setAttribute('aria-valuetext',hm(+v)); $('#sunb').innerHTML=sunBoard() } else if(t.id==='hour'){ V.hour=+v; hb() } else if(t.id==='q'){ V.q=v; $('#list').innerHTML=list() }
   else if(t.id==='dose'||t.id==='ratio'){ V.brew[t.id]=+v; $('#dosev').textContent=V.brew.dose+' g'; $('#ratv').textContent='1:'+V.brew.ratio; $('#wat').textContent=bw()+' g'; $('#stp').innerHTML=stepsHtml(); paint() }
   else if(/^i(date|time|who|note)$/.test(t.id)){ V.inv[t.id.slice(1)]=v; $('#tk').innerHTML=ticket(V.inv); if(t.id==='idate'||t.id==='itime') $('#iprob').innerHTML=probHtml(problem(V.inv),V.inv) }
   else if(/^s(name|where|why)$/.test(t.id)) V.draft[t.id]=v });
-document.addEventListener('change',e=>{ const t=e.target; if(t.id==='tdate'&&t.value){ V.trip.date=t.value; render(true) } if(t.id==='tstart'&&t.value){ V.trip.start=t.value; render(true) } });
+document.addEventListener('change',e=>{ const t=e.target; if(t.id==='sundate'&&t.value){ V.sun.date=t.value; render(true) } if(t.id==='tdate'&&t.value){ V.trip.date=t.value; render(true) } if(t.id==='tstart'&&t.value){ V.trip.start=t.value; render(true) } });
 document.addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target.id;
   if(f==='iform'){ if(problem(V.inv)) return refocus('itime'); const p=Store.put({...V.inv,kind:'plan',who:V.inv.who.trim(),note:V.inv.note.trim()}); V.inv=null; render(true); A.openplan(p.id) }
   if(f==='nform'){ const n=grab(); if(!n.date||n.date>now().date) return $('#nerr').textContent=L('Choose today or an earlier day.','Zgjidh sot ose një ditë më herët.'); n.text=n.text.trim(); const first=cafe(n.cafe)&&!Store.all('note').some(x=>x.cafe===n.cafe&&x.id!==n.id), nu=!n.id; Store.put(n); dlg.close(); render(true); toast(nu&&first?`${cafe(n.cafe).name} ${L('stamped in your passport','u vulos në pasaportë')}`:L('Cup saved','Filxhani u ruajt')) }
