@@ -36,10 +36,6 @@ const V={day:n0.dow, hour:Math.min(23,Math.max(7,Math.round(n0.h*2)/2)), q:'', f
   sun:{date:n0.date,h:Math.min(20,Math.max(7,Math.round(n0.h*2)/2))}, trip:{ids:['pristine-pour','newborn-brew','kafeine','tartine'],date:n0.date,start:'10:00',stay:45}, inv:null, brew:{m:'v60',dose:15,ratio:16,t:0,run:false}, draft:{}};
 
 /* chrome */
-// Colour options for choosing the final look. Remove PALS, pals() and A.pal once one is picked.
-const PALS=[['yellow', 'Pastel yellow', 'E verdhë pastel', '#ffefa3', '#ffad93'], ['rose', 'Rose', 'Rozë', '#ffd1dd', '#ffa58c'], ['peach', 'Peach', 'Pjeshkë', '#ffd3b5', '#fff0a8'], ['pistachio', 'Pistachio', 'Fëstëk', '#dbeab8', '#ffb6c9'], ['lilac', 'Lilac', 'Jargavan', '#e0d6ff', '#ffe28f'], ['latte', 'Latte', 'Latte', '#ead8c3', '#ffbfa3']];
-let pal='yellow'; try{ pal=localStorage.getItem('kupola-pal')||pal }catch{}
-const pals=()=>`<div id="pal" role="group" aria-label="${L('Colours','Ngjyrat')}"><span>${L('Try colours','Provo ngjyrat')}: ${L(...PALS.find(p=>p[0]===pal).slice(1,3))}</span>${PALS.map(p=>`<button type="button" id="pal-${p[0]}" data-act="pal" data-arg="${p[0]}" aria-pressed="${p[0]===pal}" aria-label="${L(p[1],p[2])}"><i style="--a:${p[3]};--b:${p[4]}"></i></button>`).join('')}</div>`;
 const NAV=[['cafes','cafes',['Cafés','Kafenetë']],['route','route',['Route','Rruga']],['read','read',['Read','Lexo']],['brew','brew',['Brew','Përgatit']],['passport','pass',['Passport','Pasaporta']]];
 function chrome(r){
   const cur=r.split('-')[0]==='cafe'?'cafes':r.startsWith('story')?'read':r;
@@ -92,7 +88,7 @@ const storyRow=s=>`<a class="sr" href="#story-${s.id}" style="--c:${s.color}"><s
 
 /* views */
 const VIEWS={
-home:()=>`<section class="hero"><div class="ht"><h1>${L('Specialty coffee in Prishtina','Kafeja speciale në Prishtinë')}</h1><p>${L('Ten places for coffee and matcha. Find the right one for this hour, this mood and this company.','Dhjetë vende për kafe dhe matcha. Gjej atë që i shkon kësaj ore, këtij humori dhe kësaj shoqërie.')}</p><div class="row">${link('taste',L('Match my taste','Gjej shijen time'),'pink')}${link('cafes',L('See the cafés','Shiko kafenetë'),'line')}</div></div>${pals()}
+home:()=>`<section class="hero"><div class="ht"><h1>${L('Specialty coffee in Prishtina','Kafeja speciale në Prishtinë')}</h1><p>${L('Ten places for coffee and matcha. Find the right one for this hour, this mood and this company.','Dhjetë vende për kafe dhe matcha. Gjej atë që i shkon kësaj ore, këtij humori dhe kësaj shoqërie.')}</p><div class="row">${link('taste',L('Match my taste','Gjej shijen time'),'pink')}${link('cafes',L('See the cafés','Shiko kafenetë'),'line')}</div></div>
   <div id="field">${CAFES.map(c=>`<button type="button" data-act="go" data-arg="cafe-${c.id}" style="--c:${c.color}">${c.name}</button>`).join('')}</div></section>
   <section class="band hours"><div class="days" role="group" aria-label="${L('Day','Dita')}">${[1,2,3,4,5,6,0].map(d=>chip('day',d,DAYS()[d].replace('E ','').slice(0,3),V.day===d)).join('')}</div><div id="hb">${hoursBoard()}</div>
   <label class="sl" for="hour"><span class="vh">${L('Hour','Ora')}</span><input type="range" id="hour" min="7" max="23" step="0.5" value="${V.hour}" aria-valuetext="${hm(V.hour)}"></label><div class="row">${link('sun',L('See where the sun is','Shiko ku ka diell'),'cob')}</div></section>
@@ -241,7 +237,7 @@ const refocus=id=>{ const e=id&&document.getElementById(id); e&&e.focus({prevent
 
 /* actions */
 const A={
- go:a=>location.hash=a, pal(p){ pal=p; document.documentElement.dataset.pal=p; try{ localStorage.setItem('kupola-pal',p) }catch{} render(true); refocus('pal-'+p) }, lang(){ Store.lang=Store.lang==='sq'?'en':'sq'; render(true); $('#lang').focus() },
+ go:a=>location.hash=a, lang(){ Store.lang=Store.lang==='sq'?'en':'sq'; render(true); $('#lang').focus() },
  day(a){ V.day=+a; hb(); $$('[data-act=day]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arg===a)) },
  save(id){ const s=saved(id); if(s){ const o=Store.del(s.id); toast(L('Removed from saved','U hoq nga të ruajturat'),()=>Store.put(o)) }else{ Store.put({kind:'save',ref:id}); toast(L('Saved to your passport','U ruajt në pasaportë')) } render(true); refocus('save-'+id) },
  opennow(){ V.openNow=!V.openNow; render(true) }, mapon(){ V.map=!V.map; render(true) }, filter(f){ V.f=V.f.includes(f)?V.f.filter(x=>x!==f):[...V.f,f]; const x=$('.chips.scroll').scrollLeft; render(true); $('.chips.scroll').scrollLeft=x },
@@ -303,7 +299,7 @@ function render(stay){
 addEventListener('hashchange',()=>{ if(dlg.open) dlg.close(); render(); $('#main').focus({preventScroll:true}) });
 addEventListener('field-ready',()=>{ if(cur==='home') window.Field.mount(id=>location.hash='cafe-'+id) });
 const hot=window.claude?.hot; hot?.snapshot?.(()=>({quiz:V.quiz,order:V.order,trip:V.trip,inv:V.inv,draft:V.draft,brew:{...V.brew,run:false}}));
-if(!PALS.some(p=>p[0]===pal)) pal='yellow'; document.documentElement.dataset.pal=pal;
+
 const boot=d=>{ if(d) Object.assign(V,d); render() };
 hot?.ready?hot.ready(boot):boot(hot?.data);
 Store.connect(()=>{ const a=document.activeElement; if(!dlg.open&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&['passport','suggest','invite','cafes','read'].includes(cur)) render(true); });
