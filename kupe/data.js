@@ -3,7 +3,7 @@
 const every = h => Array(7).fill(h);
 // Photos: only with the café's permission. Put the file in photos/ and add to its entry:
 //   photo:{src:'photos/kumo.jpg', by:'Photographer or café', url:'https://...'}
-// Without a photo, the café keeps its drawing.
+// Without one, the café keeps its drawing and shows its example photo from STOCK below.
 const CAFES = [
   {id:'pristine-pour', name:'Pristine Pour', color:'var(--c1)', lat:42.6554017, lng:21.1515211,
    addr:'Icon Tower, Rr. Tirana', hours:every([7,23]), ig:'pristinepour_', roasts:true,
@@ -76,6 +76,19 @@ const CAFES = [
    warn:['Sources give 09:00 to 22:00 and 10:00 to 23:00. We show the hours both agree on.','Burimet japin 09:00 deri 22:00 dhe 10:00 deri 23:00. Tregojmë orët ku pajtohen të dyja.'],
    src:[['Wolt','https://wolt.com/en/xkx/pristina/restaurant/lunariaa-flower-cafe'],['Nomadable','https://nomadable.net/kosovo-pristina']]}
 ];
+// Example photos of the kind of thing each café serves, NOT taken there. All CC0, from the WordPress Photo Directory.
+const STOCK = {
+  'pristine-pour':{by:"Binod Gurung", url:'https://wordpress.org/photos/photo/8616a1516d/', t:["Filter coffee, ready to pour", "Kafe filter, gati për t’u shërbyer"]},
+  'fakafe':{by:"Uttkrista Chhetri", url:'https://wordpress.org/photos/photo/89169f61d9/', t:["Iced black coffee", "Kafe e zezë me akull"]},
+  'newborn-brew':{by:"appealdahal", url:'https://wordpress.org/photos/photo/500696ecee/', t:["A chess board", "Fushë shahu"]},
+  'tartine':{by:"Utsav Singh Rathour", url:'https://wordpress.org/photos/photo/1616aacf59/', t:["Cappuccino", "Kapuçino"]},
+  'seven-sundays':{by:"diegolopez97", url:'https://wordpress.org/photos/photo/3536a5583c/', t:["Pancakes and coffee", "Petulla dhe kafe"]},
+  'kumo':{by:"Bigul Malayi", url:'https://wordpress.org/photos/photo/28568efbed/', t:["A coffee to take away", "Kafe me vete"]},
+  'yuzu':{by:"Gabriella Hawkins", url:'https://wordpress.org/photos/photo/45669caef8/', t:["Matcha latte, from above", "Matcha latte, nga lart"]},
+  'maca':{by:"Manjil Aryal", url:'https://wordpress.org/photos/photo/1869c75f6a/', t:["Iced matcha lattes", "Matcha latte me akull"]},
+  'kafeine':{by:"Manjil Aryal", url:'https://wordpress.org/photos/photo/7916a230fa/', t:["Iced coffee with milk", "Kafe me akull e qumësht"]},
+  'lunariaa':{by:"Louie Sonugan", url:'https://wordpress.org/photos/photo/24661c2123/', t:["Hot matcha latte", "Matcha latte e nxehtë"]}
+};
 const LIBRARY = {lat:42.65722, lng:21.16222};
 
 const TAGS = {

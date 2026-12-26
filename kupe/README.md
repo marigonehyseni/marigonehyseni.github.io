@@ -12,4 +12,6 @@ Run it locally with `npx http-server kupe` from the repository root, then open t
 
 Visits, plans and notes are saved in the visitor's own browser. The suggestion form has no server on this site, so it offers the text to copy instead.
 
+The pictures in `photos/` are examples of what each café serves, not photos of the cafés. They are CC0, from the WordPress Photo Directory, and credited in `STOCK` in `data.js`.
+
 Only add a café photo with the owner's permission. The format is explained at the top of `CAFES` in `data.js`.
